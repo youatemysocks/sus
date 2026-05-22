@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>hello</title>
+    
+    <style>
+        body {
+            background-color:lime;
+            font-family: "Comic Sans MS", Arial, Sans-serif;
+        }
+        
+        h1, h2, h3, p, b, pr {
+            text-align: center;
+            display:block;
+        }
+        
+        img {
+            display:block;
+            margin-left: auto;
+            margin-right: auto;
+            width: 10%;
+        }
+
+        /* Game Box Container Styling */
+        #game-container {
+            width: 500px;
+            margin: 30px auto;
+            padding: 20px;
+            background-color: #222;
+            border: 5px solid #000;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        #start-btn {
+            background-color: #ff0000;
+            color: white;
+            border: 3px solid white;
+            padding: 15px 32px;
+            font-size: 20px;
+            font-weight: bold;
+            font-family: "Comic Sans MS", sans-serif;
+            cursor: pointer;
+            border-radius: 5px;
+            margin-bottom: 15px;
+        }
+
+        #start-btn:hover {
+            background-color: #cc0000;
+        }
+
+        #gameCanvas {
+            background-color: #111;
+            border: 3px solid #555;
+            display: none;
+            margin: 0 auto;
+        }
+
+        #status-display {
+            color: #fff;
+            font-size: 24px;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+        <h1>hello</h1>
+        <h3>its me crewmate</h3>
+        <p>i am the good guy on the spaceship</p>
+        <img src="https://static.wikia.nocookie.net/among-us-wiki/images/3/34/Lime.png/revision/latest?cb=20211122214729" alt="sus">
+        
+        <br><b>my goal is to:</b>
+        <ul>
+            <li>complete all of the tasks</li>
+            <li>my goal is to complete all of the tasks before the imposter tries to</li>
+            <li>destroy everyone</li>
+            <li>before he tries to kill everyone</li>
+        </ul>
+        <p>"why must you complete all tasks"</p>
+        <b>we must complete all tasks that is how we destroy the imposter</b>
+        
+        <div id="game-container">
+            <button id="start-btn" onclick="startGame()">help crewmate complete all o the tasks</button>
+            <canvas id="gameCanvas" width="400" height="400"></canvas>
+            <div id="status-display"></div>
+        </div>
+        
+           <script>
+            const canvas = document.getElementById("gameCanvas");
+            const ctx = canvas.getContext("2d");
+            const startBtn = document.getElementById("start-btn");
+            const statusDisplay = document.getElementById("status-display");
+
+            const tileSize = 20;
+            const gridWidth = 20;
+            const gridHeight = 20;
+
+            const maze = [
+                [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+                [1,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+                [1,0,1,0,1,0,1,1,1,1,1,1,0,1,0,1,1,1,0,1],
+                [1,0,1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,1],
+                [1,0,1,1,1,1,1,0,1,1,0,1,1,1,1,1,0,1,1,1],
+                [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,1],
+                [1,1,1,1,0,1,1,1,1,0,1,1,1,1,0,1,1,1,0,1],
+                [1,0,0,1,0,1,0,0,0,0,0,0,0,1,0,1,0,0,0,1],
+                [1,0,0,1,0,1,0,1,1,0,1,1,0,1,0,1,0,1,0,1],
+                [1,1,0,1,0,0,0,1,0,0,0,1,0,0,0,0,0,1,0,1],
+                [1,0,0,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1],
+                [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],
+                [1,1,1,1,1,0,1,1,1,1,1,1,1,1,0,1,1,1,1,1],
+                [1,0,0,0,1,0,1,0,0,0,0,0,0,1,0,1,0,0,0,1],
+                [1,0,1,0,1,0,1,0,1,1,1,1,0,1,0,1,0,1,0,1],
+                [1,0,1,0,0,0,0,0,1,0,0,1,0,0,0,0,0,1,0,1],
+                [1,0,1,1,1,1,1,1,1,0,0,1,1,1,1,1,1,1,0,1],
+                [1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,1],
+                [1,1,1,1,0,0,0,1,1,1,1,1,1,0,0,0,1,1,1,1],
+                [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+            ];
+
+            // Setup Image Objects with CORS bypass configuration
+            const playerImg = new Image();
+            playerImg.crossOrigin = "anonymous";
+            playerImg.src = "https://static.wikia.nocookie.net/among-us-wiki/images/3/34/Lime.png/revision/latest?cb=20211122214729";
+
+            const chaserImg = new Image();
+            chaserImg.crossOrigin = "anonymous";
+            chaserImg.src = "https://static.wikia.nocookie.net/one-minute-meelee-fanon/images/1/17/Red-impostor.png/revision/latest?cb=20210331090939";
+
+            const taskImg = new Image();
+            taskImg.crossOrigin = "anonymous";
+            taskImg.src = "https://png.pngtree.com/png-vector/20231015/ourmid/pngtree-empty-metal-trash-can-garbage-png-image_10249410.png";
+
+            let player, chaser, tasks, score, gameOver, gameLoopId;
+            let keys = {};
+
+            class Player {
+                constructor() {
+                    this.x = 30;
+                    this.y = 30;
+                    this.radius = 8;
+                    this.speed = 5; 
+                }
+
+                move() {
+                    let dx = 0;
+                    let dy = 0;
+                    if (keys['ArrowUp'] || keys['w'] || keys['W']) dy = -this.speed;
+                    if (keys['ArrowDown'] || keys['s'] || keys['S']) dy = this.speed;
+                    if (keys['ArrowLeft'] || keys['a'] || keys['A']) dx = -this.speed;
+                    if (keys['ArrowRight'] || keys['d'] || keys['D']) dx = this.speed;
+
+                    if (!isCollidingWithWall(this.x + dx, this.y, this.radius)) this.x += dx;
+                    if (!isCollidingWithWall(this.x, this.y + dy, this.radius)) this.y += dy;
+                }
+
+                draw() {
+                    if (playerImg.complete) {
+                        ctx.drawImage(playerImg, this.x - 10, this.y - 12, 20, 24);
+                    } else {
+                        ctx.fillStyle = "#00ff00";
+                        ctx.fillRect(this.x - 8, this.y - 8, 16, 16);
+                    }
+                }
+            }
+
+            class Chaser {
+                constructor() {
+                    this.x = 100;
+                    this.y = 110;
+                    this.radius = 3;
+                    this.speed = 6.5; 
+                }
+
+                move() {
+                    let dx = player.x - this.x;
+                    let dy = player.y - this.y;
+                    
+                    let moveX = dx > 0 ? this.speed : -this.speed;
+                    let moveY = dy > 0 ? this.speed : -this.speed;
+
+                    if (Math.abs(dx) > 2 && !isCollidingWithWall(this.x + moveX, this.y, this.radius)) {
+                        this.x += moveX;
+                    }
+                    if (Math.abs(dy) > 2 && !isCollidingWithWall(this.x, this.y + moveY, this.radius)) {
+                        this.y += moveY;
+                    }
+                }
+
+                draw() {
+                    if (chaserImg.complete) {
+                        ctx.drawImage(chaserImg, this.x - 10, this.y - 12, 20, 24);
+                    } else {
+                        ctx.fillStyle = "#ff0000";
+                        ctx.fillRect(this.x - 8, this.y - 8, 16, 16);
+                    }
+                }
+            }
+
+            const possibleTaskSpawns = [
+                {x: 170, y: 30}, {x: 130, y: 170}, {x: 30, y: 230}, 
+                {x: 370, y: 230}, {x: 210, y: 330}, {x: 110, y: 110},
+                {x: 330, y: 90}
+            ];
+
+            function isCollidingWithWall(x, y, radius) {
+                const points = [
+                    {x: x - radius, y: y - radius},
+                    {x: x + radius, y: y - radius},
+                    {x: x - radius, y: y + radius},
+                    {x: x + radius, y: y + radius}
+                ];
+                for (let p of points) {
+                    let cellX = Math.floor(p.x / tileSize);
+                    let cellY = Math.floor(p.y / tileSize);
+                    if (cellX < 0 || cellX >= gridWidth || cellY < 0 || cellY >= gridHeight) return true;
+                    if (maze[cellY][cellX] === 1) return true;
+                }
+                return false;
+            }
+
+            function initGame() {
+                player = new Player();
+                chaser = new Chaser();
+                score = 0;
+                gameOver = false;
+                statusDisplay.innerText = "Tasks Fixed: 0 / 5";
+                statusDisplay.style.color = "#ffffff";
+
+                let shuffled = [...possibleTaskSpawns].sort(() => 0.5 - Math.random());
+                tasks = shuffled.slice(0, 5);
+            }
+
+            function startGame() {
+                canvas.style.display = "block";
+                startBtn.innerText = "RESTART GAME";
+                if (gameLoopId) cancelAnimationFrame(gameLoopId);
+                initGame();
+                gameLoop();
+            }
+
+            window.addEventListener('keydown', e => keys[e.key] = true);
+            window.addEventListener('keyup', e => keys[e.key] = false);
+
+            function gameLoop() {
+                if (gameOver) return;
+
+                player.move();
+                chaser.move();
+
+                for (let i = tasks.length - 1; i >= 0; i--) {
+                    let dx = player.x - tasks[i].x;
+                    let dy = player.y - tasks[i].y;
+                    let dist = Math.sqrt(dx * dx + dy * dy);
+                    
+                    if (dist < 15) {
+                        tasks.splice(i, 1);
+                        score++;
+                        statusDisplay.innerText = "Tasks Fixed: " + score + " / 5";
+                    }
+                }
+
+                if (score === 5) {
+                    statusDisplay.innerText = "you win";
+                    statusDisplay.style.color = "#00ff00";
+                    gameOver = true;
+                }
+
+                let dx = player.x - chaser.x;
+                let dy = player.y - chaser.y;
+                let distToChaser = Math.sqrt(dx * dx + dy * dy);
+
+                if (distToChaser < 14) {
+                    statusDisplay.innerText = "ur dead";
+                    statusDisplay.style.color = "#ff0000";
+                    gameOver = true;
+                }
+
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+                // Blue sci-fi maze walls to contrast background
+                ctx.fillStyle = "#2a2da8"; 
+                for (let r = 0; r < gridHeight; r++) {
+                    for (let c = 0; c < gridWidth; c++) {
+                        if (maze[r][c] === 1) {
+                            ctx.fillRect(c * tileSize, r * tileSize, tileSize, tileSize);
+                        }
+                    }
+                }
+
+                // Render garbage can tasks
+                tasks.forEach(task => {
+                    if (taskImg.complete) {
+                        ctx.drawImage(taskImg, task.x - 10, task.y - 10, 20, 20);
+                    } else {
+                        ctx.fillStyle = "#000000";
+                        ctx.beginPath();
+                        ctx.arc(task.x, task.y, 6, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                });
+
+                player.draw();
+                chaser.draw();
+
+                gameLoopId = requestAnimationFrame(gameLoop);
+            }
+        </script>
+
+
+</body>
+</html>
